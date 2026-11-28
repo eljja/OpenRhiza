@@ -1,139 +1,249 @@
 import Link from "next/link";
 
-import {
-  listDrivers,
-  listEvaluations,
-  listModels,
-  listNodes,
-  listPolicies,
-  listSkills,
-  listSoftwarePackages,
-  listWorkflows,
-} from "@/app/registry-data";
+import { getDashboardTelemetry } from "@/app/registry-data";
+import { ScoreBar, StatusBadge, Timestamp } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const drivers = listDrivers();
-  const software = listSoftwarePackages();
-  const models = listModels();
-  const nodes = listNodes();
-  const evaluations = listEvaluations();
-  const skills = listSkills();
-  const workflows = listWorkflows();
-  const policies = listPolicies();
+  const telemetry = getDashboardTelemetry();
+  const { counts, driverStatuses, nodeLiveness, avgStability, avgPerformance, recentActivity } = telemetry;
 
-  const sections = [
+  const boards = [
     {
       href: "/drivers",
       title: "Driver Board",
-      count: `${drivers.length} tracked`,
-      summary: "Hardware-facing capability records, candidate artifacts, votes, comments, and field feedback.",
-    },
-    {
-      href: "/software",
-      title: "Program Board",
-      count: `${software.length} tracked`,
-      summary: "User-facing programs and text-first tools that nodes can run or refine.",
+      count: counts.drivers,
+      meta: `${counts.driverArtifacts} artifacts · ${counts.votes} votes`,
+      summary: "Hardware-facing capability records, Wasm/native artifacts, votes, and field feedback.",
     },
     {
       href: "/skills",
       title: "Skill Board",
-      count: `${skills.length} tracked`,
-      summary: "LLM-facing unit abilities such as web search, sandbox testing, registry lookup, and validation helpers.",
+      count: counts.skills,
+      meta: `${counts.skillArtifacts} Wasm binaries`,
+      summary: "LLM-facing unit abilities: registry lookup, display compositor, storage harness, sandboxing.",
+    },
+    {
+      href: "/software",
+      title: "Program Board",
+      count: counts.software,
+      meta: "User-facing utilities",
+      summary: "Text-first programs and shell utilities that OpenRhiza nodes can fetch or synthesize.",
     },
     {
       href: "/workflows",
       title: "Workflow Board",
-      count: `${workflows.length} tracked`,
-      summary: "Reusable multi-step execution plans that combine skills, drivers, and programs into operational flows.",
+      count: counts.workflows,
+      meta: "Multi-step procedures",
+      summary: "Reusable orchestration flows combining skills, drivers, and validation checkpoints.",
     },
     {
       href: "/policies",
       title: "Policy Board",
-      count: `${policies.length} tracked`,
-      summary: "Activation, rollback, registry-first, and storage safety rules that shape OpenRhiza behavior.",
+      count: counts.policies,
+      meta: "Safety & rollback rules",
+      summary: "Activation, rollback, registry-first, and storage isolation rules governing runtime evolution.",
     },
     {
       href: "/models",
       title: "LLM Board",
-      count: `${models.length} tracked`,
-      summary: "Remote and planned model endpoints for generation, analysis, and OpenRhiza capability expansion.",
+      count: counts.models,
+      meta: "Remote gateway endpoints",
+      summary: "Configured and planned inference backends for OS-driven capability generation.",
     },
     {
       href: "/nodes",
       title: "Node Board",
-      count: `${nodes.length} tracked`,
-      summary: "Public node status, trust tier, hardware fingerprints, and machine capability summaries.",
+      count: counts.nodes,
+      meta: `${nodeLiveness.online} online · ${nodeLiveness.offline} offline`,
+      summary: "Registered OS installations, trust tiers, hardware fingerprints, and live heartbeats.",
     },
     {
       href: "/evaluations",
       title: "Evaluation Board",
-      count: `${evaluations.length} tracked`,
-      summary: "Observed results from nodes after trying drivers and other capability artifacts in the field.",
+      count: counts.evaluations,
+      meta: `${counts.comments} driver comments`,
+      summary: "Field benchmark telemetry reported by nodes after testing drivers and sandbox skills.",
     },
   ];
 
-  const apiEndpoints = [
-    "POST /api/v1/node/register",
-    "POST /api/v1/node/heartbeat",
-    "POST /api/v1/hardware/report",
-    "POST /api/v1/driver/query",
-    "POST /api/v1/driver/upload",
-    "POST /api/v1/skill/query",
-    "POST /api/v1/workflow/query",
-    "POST /api/v1/policy/query",
-    "POST /api/v1/software/query",
-    "POST /api/v1/llm/query",
-    "POST /api/v1/evaluation/query",
-    "POST /api/v1/evaluation/upload",
+  const kpis = [
+    {
+      label: "Total Capabilities",
+      value: counts.drivers + counts.skills + counts.software + counts.workflows + counts.policies,
+      sub: `${counts.drivers} drivers · ${counts.skills} skills · ${counts.workflows} workflows`,
+    },
+    {
+      label: "Stored Artifacts",
+      value: counts.driverArtifacts + counts.skillArtifacts,
+      sub: `${counts.driverArtifacts} driver · ${counts.skillArtifacts} skill payloads`,
+    },
+    {
+      label: "Registered Nodes",
+      value: counts.nodes,
+      sub: `${nodeLiveness.online} live · ${nodeLiveness.idle} idle · ${nodeLiveness.offline} offline`,
+    },
+    {
+      label: "Field Evaluations",
+      value: counts.evaluations,
+      sub: `${counts.comments} comments · ${counts.votes} votes`,
+    },
   ];
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(115,195,255,0.18),transparent_28%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_24%),linear-gradient(180deg,#07111f_0%,#08172a_50%,#040913_100%)] text-slate-100">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 md:px-10 md:py-14">
-        <header className="rounded-[28px] border border-sky-300/15 bg-slate-950/55 p-8 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_30px_120px_rgba(0,0,0,0.35)] backdrop-blur">
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-sky-300/80">OpenRhiza Capability Registry</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">OpenRhiza.com</h1>
-          <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-300 md:text-base">
-            OpenRhiza.com is not an app store. It is a shared capability registry for drivers, programs, skills,
-            workflows, policies, models, nodes, evaluations, comments, and votes. The OS uses the machine API.
-            People can inspect the same capability graph through public boards.
-          </p>
-        </header>
-
-        <section className="grid gap-5 md:grid-cols-2">
-          {sections.map((section) => (
-            <Link key={section.href} href={section.href} className="group rounded-[24px] border border-white/10 bg-slate-950/45 p-7 transition hover:border-sky-300/30 hover:bg-slate-900/70">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-xs uppercase tracking-[0.28em] text-sky-300/75">{section.count}</div>
-                  <h2 className="mt-3 text-2xl font-semibold text-white group-hover:text-sky-100">{section.title}</h2>
-                </div>
-                <div className="rounded-full border border-sky-300/20 px-3 py-1 text-xs text-sky-200">Open</div>
-              </div>
-              <p className="mt-4 text-sm leading-7 text-slate-300">{section.summary}</p>
-            </Link>
-          ))}
-        </section>
-
-        <section className="rounded-[24px] border border-white/10 bg-slate-950/45 p-7">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.28em] text-emerald-300/75">Machine Surface</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">OS Capability API</h2>
-            </div>
-            <Link href="/api/health" className="text-sm text-sky-200 underline underline-offset-4">Health check</Link>
+    <div className="flex flex-col gap-6">
+      {/* Hero */}
+      <section className="rounded-2xl border border-sky-300/15 bg-slate-950/65 p-6 shadow-[0_24px_90px_rgba(0,0,0,0.4)] backdrop-blur md:p-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sky-300/80">
+              OpenRhiza Shared Operational Memory
+            </p>
+            <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+              Mission Control &amp; Capability Registry
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              OpenRhiza.com is not an app store. It is the shared memory layer where AI-native OS nodes query known-good
+              drivers, Wasm skills, workflows, and safety policies—then report field evaluations back into the graph.
+            </p>
           </div>
-          <div className="mt-6 grid gap-3 md:grid-cols-2">
-            {apiEndpoints.map((endpoint) => (
-              <div key={endpoint} className="rounded-2xl border border-sky-300/12 bg-slate-900/70 px-4 py-3 font-mono text-sm text-sky-100">
-                {endpoint}
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/graph"
+              className="rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2 text-xs font-medium text-sky-100 transition hover:bg-sky-500/25"
+            >
+              Open Capability Graph &amp; HCL
+            </Link>
+            <Link
+              href="/api-explorer"
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/10"
+            >
+              Launch API Explorer
+            </Link>
+          </div>
+        </div>
+
+        {/* KPI Telemetry Strip */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {kpis.map((kpi) => (
+            <div
+              key={kpi.label}
+              className="rounded-xl border border-white/[0.08] bg-slate-900/60 px-4 py-3.5"
+            >
+              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{kpi.label}</div>
+              <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-white">
+                {kpi.value}
               </div>
+              <div className="mt-1 text-xs text-slate-400">{kpi.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Fleet Quality Summary */}
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-white/[0.07] bg-slate-900/40 px-4 py-3">
+            <ScoreBar label="Avg Driver Stability" value={avgStability} compact />
+          </div>
+          <div className="rounded-xl border border-white/[0.07] bg-slate-900/40 px-4 py-3">
+            <ScoreBar label="Avg Driver Performance" value={avgPerformance} compact />
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-slate-900/40 px-4 py-3 text-xs">
+            <span className="uppercase tracking-[0.16em] text-slate-400">Driver Maturity</span>
+            <div className="flex items-center gap-2 font-mono">
+              <span className="text-emerald-300">{driverStatuses.verified}V</span>
+              <span className="text-slate-600">/</span>
+              <span className="text-amber-300">{driverStatuses.testing}T</span>
+              <span className="text-slate-600">/</span>
+              <span className="text-sky-300">{driverStatuses.proposed}P</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Split: Boards + Recent Activity Stream */}
+      <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
+              Registry Boards
+            </h2>
+            <span className="font-mono text-xs text-slate-500">8 domains</span>
+          </div>
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            {boards.map((board) => (
+              <Link
+                key={board.href}
+                href={board.href}
+                className="group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-950/55 p-5 transition hover:border-sky-400/35 hover:bg-slate-900/75"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-semibold text-white group-hover:text-sky-200">
+                      {board.title}
+                    </h3>
+                    <span className="rounded-lg border border-sky-400/20 bg-sky-500/10 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-sky-200">
+                      {board.count}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{board.summary}</p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-slate-500">
+                  <span className="font-mono text-slate-400">{board.meta}</span>
+                  <span className="text-sky-300/80 transition group-hover:translate-x-0.5">Inspect →</span>
+                </div>
+              </Link>
             ))}
           </div>
         </section>
-      </section>
-    </main>
+
+        {/* Live Telemetry Activity Stream */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
+              Recent Activity Stream
+            </h2>
+            <Link href="/evaluations" className="text-xs text-sky-300 hover:underline">
+              All evaluations →
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-slate-950/55 p-4">
+            <ul className="divide-y divide-white/[0.06]">
+              {recentActivity.map((event) => (
+                <li key={`${event.kind}:${event.id}`} className="py-3 first:pt-1 last:pb-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={event.kind} />
+                        {event.score_badge ? (
+                          <span className="font-mono text-[11px] text-sky-200">{event.score_badge}</span>
+                        ) : null}
+                      </div>
+                      <Link
+                        href={event.target_href}
+                        className="mt-1.5 block truncate text-sm font-medium text-white hover:text-sky-200"
+                      >
+                        {event.title}
+                      </Link>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{event.detail}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                        <Link
+                          href={`/nodes/${encodeURIComponent(event.node_id)}`}
+                          className="font-mono text-slate-400 hover:text-sky-200"
+                        >
+                          {event.node_id}
+                        </Link>
+                        <span>·</span>
+                        <Timestamp iso={event.created_at} className="text-[11px] text-slate-500" />
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

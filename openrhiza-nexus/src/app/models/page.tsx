@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { listModels } from "@/app/registry-data";
+import { Breadcrumb, PageHeader, StatusBadge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -8,54 +9,67 @@ export default function ModelsPage() {
   const models = listModels();
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#07111f_0%,#08172a_50%,#040913_100%)] text-slate-100">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 md:px-10 md:py-14">
-        <header className="rounded-[24px] border border-white/10 bg-slate-950/45 p-7">
-          <p className="text-xs uppercase tracking-[0.28em] text-sky-300/75">Board</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">LLM Board</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            Human-readable view of remote model endpoints and planned LLM integrations for OpenRhiza nodes.
-          </p>
-        </header>
+    <div className="flex flex-col gap-5">
+      <Breadcrumb items={[{ label: "LLM Models" }]} />
+      <PageHeader
+        eyebrow="Inference Surface"
+        title="LLM Board"
+        description="Remote and planned inference gateway endpoints used by OpenRhiza nodes for driver synthesis, planning, and registry reasoning."
+        badge={<span className="font-mono text-xs text-slate-400">{models.length} models</span>}
+      />
 
-        <div className="grid gap-4">
-          {models.map((model: (typeof models)[number]) => (
-            <article key={model.model_id} className="rounded-[24px] border border-white/10 bg-slate-950/45 p-6">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h2 className="text-2xl font-semibold text-white">{model.display_name}</h2>
-                    <span className="rounded-full border border-sky-300/20 bg-sky-500/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-sky-200">
-                      {model.status}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-3 text-sm text-slate-400">
-                    <span>{model.provider}</span>
-                    <span>{model.mode}</span>
-                    <span className="font-mono text-sky-200">{model.model_id}</span>
-                  </div>
-                  <p className="mt-4 text-sm leading-7 text-slate-300">{model.summary}</p>
-                  <div className="mt-4">
-                    <Link href={`/models/${model.model_id}`} className="text-sm text-sky-200 underline underline-offset-4">
-                      Open detail
-                    </Link>
-                  </div>
+      <div className="grid gap-4">
+        {models.map((model) => (
+          <article
+            key={model.model_id}
+            className="rounded-2xl border border-white/[0.08] bg-slate-950/55 p-5 transition hover:border-sky-400/30 hover:bg-slate-900/65"
+          >
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="max-w-3xl">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/models/${encodeURIComponent(model.model_id)}`}
+                    className="text-lg font-semibold text-white hover:text-sky-200"
+                  >
+                    {model.display_name}
+                  </Link>
+                  <StatusBadge status={model.status} />
                 </div>
-                <div className="min-w-[240px] rounded-2xl border border-white/8 bg-white/5 px-4 py-4">
-                  <div className="text-xs uppercase tracking-[0.22em] text-slate-400">Recommended For</div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {model.recommended_for.map((item: string) => (
-                      <span key={item} className="rounded-full border border-white/8 px-3 py-1 text-xs text-slate-200">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
+                <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-xs text-slate-400">
+                  <span>{model.provider}</span>
+                  <span>·</span>
+                  <span>{model.mode}</span>
+                  <span>·</span>
+                  <span className="text-sky-300">{model.model_id}</span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">{model.summary}</p>
+                <div className="mt-3">
+                  <Link
+                    href={`/models/${encodeURIComponent(model.model_id)}`}
+                    className="text-xs font-medium text-sky-300 hover:underline"
+                  >
+                    Inspect model →
+                  </Link>
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
+
+              <div className="min-w-[220px] rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
+                <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Recommended For</div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {model.recommended_for.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-slate-200"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }

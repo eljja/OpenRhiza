@@ -20,6 +20,9 @@
 # production
 /build
 
+# backups & local db files
+/backups/
+
 # misc
 .DS_Store
 *.pem

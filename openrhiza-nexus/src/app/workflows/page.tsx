@@ -1,30 +1,64 @@
+import Link from "next/link";
+
 import { listWorkflows } from "@/app/registry-data";
+import { Breadcrumb, PageHeader, StatusBadge, Timestamp } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default function WorkflowsPage() {
   const workflows = listWorkflows();
+
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#07111f_0%,#08172a_50%,#040913_100%)] text-slate-100">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 md:px-10 md:py-14">
-        <header className="rounded-[24px] border border-white/10 bg-slate-950/45 p-7">
-          <p className="text-xs uppercase tracking-[0.28em] text-sky-300/75">Capability Board</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">Workflow Board</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">Reusable multi-step procedures for driver acquisition, program setup, and skill orchestration.</p>
-        </header>
-        <div className="grid gap-4">
-          {workflows.map((workflow) => (
-            <article key={workflow.workflow_id} className="rounded-[24px] border border-white/10 bg-slate-950/45 p-6">
-              <h2 className="text-2xl font-semibold text-white">{workflow.display_name}</h2>
-              <p className="mt-2 font-mono text-sm text-sky-200">{workflow.workflow_id}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">{workflow.summary}</p>
-              <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-slate-300">
-                {workflow.steps.map((step) => <li key={step}>{step}</li>)}
+    <div className="flex flex-col gap-5">
+      <Breadcrumb items={[{ label: "Workflows" }]} />
+      <PageHeader
+        eyebrow="Capability Board"
+        title="Workflow Board"
+        description="Reusable multi-step procedures for driver acquisition, display bring-up, program setup, and sandbox skill orchestration."
+        badge={<span className="font-mono text-xs text-slate-400">{workflows.length} workflows</span>}
+      />
+
+      <div className="grid gap-3.5 md:grid-cols-2">
+        {workflows.map((workflow) => (
+          <article
+            key={workflow.workflow_id}
+            className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-950/55 p-5 transition hover:border-sky-400/30 hover:bg-slate-900/65"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Link
+                    href={`/workflows/${encodeURIComponent(workflow.workflow_id)}`}
+                    className="text-lg font-semibold text-white hover:text-sky-200"
+                  >
+                    {workflow.display_name}
+                  </Link>
+                  <div className="mt-1 font-mono text-xs text-sky-300">{workflow.workflow_id}</div>
+                </div>
+                <StatusBadge status={workflow.status} />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">{workflow.summary}</p>
+              <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-slate-400">
+                {workflow.steps.slice(0, 3).map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+                {workflow.steps.length > 3 ? (
+                  <li className="list-none pl-0 text-sky-300">+{workflow.steps.length - 3} more steps</li>
+                ) : null}
               </ol>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
+              <Timestamp iso={workflow.updated_at} prefix="Updated" className="text-[11px] text-slate-500" />
+              <Link
+                href={`/workflows/${encodeURIComponent(workflow.workflow_id)}`}
+                className="font-medium text-sky-300 hover:underline"
+              >
+                View pipeline →
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }

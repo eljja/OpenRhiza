@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #040913;
+  --background: #030711;
+  --surface: #091224;
   --foreground: #eef4ff;
-  --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --font-sans: "IBM Plex Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: #7dd3fc;
+  --color-primary: #38bdf8;
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -21,11 +22,20 @@
 
 html {
   background: var(--background);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 32%),
+    radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.09), transparent 28%),
+    linear-gradient(180deg, #050c19 0%, #040915 55%, #02050c 100%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

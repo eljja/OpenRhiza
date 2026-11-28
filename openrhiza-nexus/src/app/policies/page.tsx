@@ -1,30 +1,64 @@
+import Link from "next/link";
+
 import { listPolicies } from "@/app/registry-data";
+import { Breadcrumb, PageHeader, StatusBadge, Timestamp } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default function PoliciesPage() {
   const policies = listPolicies();
+
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#07111f_0%,#08172a_50%,#040913_100%)] text-slate-100">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 md:px-10 md:py-14">
-        <header className="rounded-[24px] border border-white/10 bg-slate-950/45 p-7">
-          <p className="text-xs uppercase tracking-[0.28em] text-sky-300/75">Capability Board</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">Policy Board</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">Operational rules that define registry-first behavior, hot-swap activation, and storage safety.</p>
-        </header>
-        <div className="grid gap-4">
-          {policies.map((policy) => (
-            <article key={policy.policy_id} className="rounded-[24px] border border-white/10 bg-slate-950/45 p-6">
-              <h2 className="text-2xl font-semibold text-white">{policy.policy_id}</h2>
-              <p className="mt-2 text-sm text-slate-400">Scope: {policy.scope} · Status: {policy.status}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">{policy.summary}</p>
-              <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-300">
-                {policy.rules.map((rule) => <li key={rule}>{rule}</li>)}
+    <div className="flex flex-col gap-5">
+      <Breadcrumb items={[{ label: "Policies" }]} />
+      <PageHeader
+        eyebrow="Governance Board"
+        title="Policy Board"
+        description="Operational safety rules that define registry-first discovery, hot-swap activation, rollback boundaries, and storage isolation."
+        badge={<span className="font-mono text-xs text-slate-400">{policies.length} policies</span>}
+      />
+
+      <div className="grid gap-3.5 md:grid-cols-2">
+        {policies.map((policy) => (
+          <article
+            key={policy.policy_id}
+            className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-slate-950/55 p-5 transition hover:border-sky-400/30 hover:bg-slate-900/65"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Link
+                    href={`/policies/${encodeURIComponent(policy.policy_id)}`}
+                    className="font-mono text-base font-semibold text-white hover:text-sky-200"
+                  >
+                    {policy.policy_id}
+                  </Link>
+                  <div className="mt-1 font-mono text-xs uppercase text-amber-300/80">
+                    Scope: {policy.scope}
+                  </div>
+                </div>
+                <StatusBadge status={policy.status} />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">{policy.summary}</p>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-slate-400">
+                {policy.rules.slice(0, 3).map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
               </ul>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
+              <Timestamp iso={policy.updated_at} prefix="Updated" className="text-[11px] text-slate-500" />
+              <Link
+                href={`/policies/${encodeURIComponent(policy.policy_id)}`}
+                className="font-medium text-sky-300 hover:underline"
+              >
+                Inspect rules ({policy.rules.length}) →
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }

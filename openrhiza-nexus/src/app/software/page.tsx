@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { listSoftwarePackages } from "@/app/registry-data";
+import { Breadcrumb, PageHeader, StatusBadge, Timestamp } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -8,42 +9,52 @@ export default function SoftwarePage() {
   const programs = listSoftwarePackages();
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#07111f_0%,#08172a_50%,#040913_100%)] text-slate-100">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 md:px-10 md:py-14">
-        <header className="rounded-[24px] border border-white/10 bg-slate-950/45 p-7">
-          <p className="text-xs uppercase tracking-[0.28em] text-sky-300/75">Board</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">Program Board</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            Public catalog of currently known software packages and text-first utilities for OpenRhiza.
-          </p>
-        </header>
+    <div className="flex flex-col gap-5">
+      <Breadcrumb items={[{ label: "Programs" }]} />
+      <PageHeader
+        eyebrow="Capability Board"
+        title="Program Board"
+        description="User-facing software packages and text-first shell utilities that OpenRhiza nodes can fetch, inspect, or synthesize."
+        badge={<span className="font-mono text-xs text-slate-400">{programs.length} packages</span>}
+      />
 
-        <div className="overflow-hidden rounded-[24px] border border-white/10 bg-slate-950/45">
-          <div className="grid grid-cols-[1.6fr_0.7fr_0.8fr_0.7fr] gap-4 border-b border-white/10 px-6 py-4 text-xs uppercase tracking-[0.22em] text-slate-400">
-            <div>Package</div>
-            <div>Category</div>
-            <div>Delivery</div>
-            <div>Status</div>
-          </div>
-          {programs.map((program: (typeof programs)[number]) => (
-            <div key={program.package_id} className="grid grid-cols-[1.6fr_0.7fr_0.8fr_0.7fr] gap-4 border-b border-white/8 px-6 py-5 last:border-b-0">
-              <div>
-                <div className="text-lg font-semibold text-white">{program.display_name}</div>
-                <div className="mt-1 font-mono text-xs text-sky-200">{program.package_id}</div>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">{program.summary}</p>
-                <div className="mt-3">
-                  <Link href={`/software/${program.package_id}`} className="text-sm text-sky-200 underline underline-offset-4">
-                    Open detail
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-slate-950/55">
+        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <th className="px-5 py-3.5">Package</th>
+              <th className="px-4 py-3.5">Category</th>
+              <th className="px-4 py-3.5">Delivery</th>
+              <th className="px-4 py-3.5">Status</th>
+              <th className="px-5 py-3.5 text-right">Updated</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/[0.06]">
+            {programs.map((program) => (
+              <tr key={program.package_id} className="hover:bg-white/[0.03]">
+                <td className="px-5 py-4">
+                  <Link
+                    href={`/software/${encodeURIComponent(program.package_id)}`}
+                    className="font-semibold text-white hover:text-sky-200"
+                  >
+                    {program.display_name}
                   </Link>
-                </div>
-              </div>
-              <div className="text-sm text-slate-300">{program.category}</div>
-              <div className="text-sm text-slate-300">{program.delivery}</div>
-              <div className="text-sm text-slate-300">{program.status}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </main>
+                  <div className="mt-0.5 font-mono text-xs text-sky-300">{program.package_id}</div>
+                  <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-slate-400">{program.summary}</p>
+                </td>
+                <td className="px-4 py-4 font-mono text-xs text-slate-300">{program.category}</td>
+                <td className="px-4 py-4 font-mono text-xs text-slate-300">{program.delivery}</td>
+                <td className="px-4 py-4">
+                  <StatusBadge status={program.status} />
+                </td>
+                <td className="px-5 py-4 text-right">
+                  <Timestamp iso={program.updated_at} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
